@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Trasferte Parma — Prenota il tuo posto</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1f;
+    --surface: #111838;
+    --surface-hover: #1a2350;
+    --border: #243070;
+    --text: #e8eaf0;
+    --text-muted: #8b92b8;
+    --accent: #ffd200;
+    --accent-glow: rgba(255, 210, 0, 0.25);
+    --green: #34d399;
+    --green-glow: rgba(52, 211, 153, 0.2);
+    --red: #f87171;
+    --red-glow: rgba(248, 113, 113, 0.15);
+    --orange: #ffd200;
+    --parma-blue: #1b4094;
+    --parma-gold: #ffd200;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .header {
+    padding: 20px 24px 16px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #0f1540 0%, var(--bg) 100%);
+    position: relative;
+  }
+  .header h1 {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--parma-gold), #fff176);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header .subtitle {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .back-btn {
+    position: absolute; left: 16px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: 1px solid var(--border);
+    color: var(--text-muted); font-size: 1.1rem;
+    cursor: pointer; padding: 6px 12px;
+    border-radius: var(--radius);
+    font-family: 'DM Sans', sans-serif;
+    display: none; transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: var(--parma-gold); color: var(--text); }
+  .back-btn.visible { display: block; }
+
+  .screen { display: none; animation: fadeIn 0.4s ease; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* LOGIN */
+  .login-screen { align-items: center; justify-content: center; min-height: calc(100vh - 100px); padding: 24px; }
+  .login-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 40px 32px;
+    width: 100%; max-width: 380px; text-align: center;
+  }
+  .login-card .icon { font-size: 3rem; margin-bottom: 16px; }
+  .login-card h2 { font-size: 1.3rem; margin-bottom: 8px; }
+  .login-card p { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 28px; line-height: 1.5; }
+  .input-group { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+  .input-group input, .input-field {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px 16px;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; outline: none; transition: border-color 0.2s; width: 100%;
+  }
+  .input-group input:focus, .input-field:focus { border-color: var(--parma-gold); box-shadow: 0 0 0 3px var(--accent-glow); }
+  .input-group input::placeholder, .input-field::placeholder { color: var(--text-muted); }
+
+  .btn {
+    width: 100%; padding: 14px; border: none;
+    border-radius: var(--radius); font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary { background: var(--parma-gold); color: var(--bg); }
+  .btn-primary:hover { background: #e5bd00; transform: translateY(-1px); box-shadow: 0 4px 20px var(--accent-glow); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text-muted); }
+  .btn-ghost:hover { background: var(--surface-hover); color: var(--text); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: #e55b5b; }
+  .btn-confirm { background: var(--parma-blue); color: #fff; }
+  .btn-confirm:hover { background: #153580; }
+  .btn-small { padding: 10px 16px; font-size: 0.8rem; width: auto; }
+  .btn-orange { background: var(--orange); color: var(--bg); }
+  .btn-orange:hover { background: #e5ab1f; }
+
+  /* TRIPS */
+  .trips-screen { min-height: calc(100vh - 100px); }
+  .user-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 20px; background: var(--surface);
+    border-bottom: 1px solid var(--border); font-size: 0.85rem;
+  }
+  .user-bar .user-name { color: var(--green); font-weight: 600; }
+  .user-bar .logout { color: var(--text-muted); cursor: pointer; font-size: 0.8rem; transition: color 0.2s; }
+  .user-bar .logout:hover { color: var(--red); }
+  .section-title {
+    font-size: 1rem; font-weight: 600; margin-bottom: 16px;
+    color: var(--text); display: flex; align-items: center; justify-content: space-between;
+  }
+  .trip-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 20px; cursor: pointer;
+    transition: all 0.2s; display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 10px;
+  }
+  .trip-card:hover { border-color: var(--parma-gold); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.2); }
+  .trip-card .trip-info h3 { font-size: 0.95rem; margin-bottom: 4px; }
+  .trip-card .trip-info .trip-date { font-size: 0.75rem; color: var(--text-muted); }
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); font-size: 0.9rem; }
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 12px; }
+  .admin-badge {
+    font-size: 0.6rem; background: var(--orange); color: var(--bg);
+    padding: 2px 8px; border-radius: 20px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; margin-left: 8px;
+  }
+  .trip-admin-controls { display: flex; gap: 6px; margin-top: 8px; }
+  .trip-admin-btn {
+    font-size: 0.7rem; padding: 4px 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: transparent; color: var(--text-muted);
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .trip-admin-btn:hover { border-color: var(--parma-gold); color: var(--text); }
+  .trip-admin-btn.delete:hover { border-color: var(--red); color: var(--red); }
+  .create-trip-form {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-top: 12px; display: none;
+  }
+  .create-trip-form.active { display: block; }
+  .form-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .form-row .input-field { flex: 1; }
+  .form-row-single { margin-bottom: 12px; }
+
+  /* LOCKED BANNER */
+  .locked-banner {
+    background: rgba(248, 113, 113, 0.1);
+    border-bottom: 1px solid rgba(248, 113, 113, 0.3);
+    padding: 10px 20px; text-align: center;
+    font-size: 0.8rem; color: var(--red); font-weight: 600;
+  }
+
+  /* BUS */
+  .bus-screen { min-height: calc(100vh - 80px); }
+  .legend { display: flex; justify-content: center; gap: 20px; padding: 16px 20px; font-size: 0.75rem; color: var(--text-muted); }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+  .legend-dot.free { background: var(--surface-hover); border: 1.5px solid var(--border); }
+  .legend-dot.taken { background: var(--red); opacity: 0.6; }
+  .legend-dot.mine { background: var(--green); }
+  .bus-wrapper { flex: 1; display: flex; justify-content: center; padding: 16px 12px 140px; overflow-y: auto; }
+  .bus {
+    background: var(--surface); border: 2px solid var(--parma-blue);
+    border-radius: 40px 40px 16px 16px; padding: 24px 16px 20px;
+    width: 280px; position: relative;
+  }
+  .bus-front {
+    display: flex; justify-content: flex-end; align-items: center;
+    padding: 0 8px 16px; margin-bottom: 8px;
+    border-bottom: 2px dashed var(--border); gap: 8px;
+  }
+  .driver-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; }
+  .steering-wheel {
+    width: 32px; height: 32px; border: 3px solid var(--text-muted);
+    border-radius: 50%; position: relative; opacity: 0.5;
+  }
+  .steering-wheel::after {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); width: 8px; height: 8px;
+    background: var(--text-muted); border-radius: 50%;
+  }
+  .seat-row { display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+  .seat-row .left-pair, .seat-row .right-pair { display: flex; gap: 5px; }
+  .aisle { width: 36px; flex-shrink: 0; }
+  .back-row {
+    display: flex; gap: 5px; justify-content: center;
+    margin-top: 2px; padding-top: 10px; border-top: 2px dashed var(--border);
+  }
+  .seat {
+    width: 52px; height: 48px; border-radius: 8px 8px 6px 6px;
+    background: var(--surface-hover); border: 1.5px solid var(--border);
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.65rem; font-weight: 600; color: var(--text-muted);
+    position: relative; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .seat::before {
+    content: ''; position: absolute; top: 0; left: 4px; right: 4px;
+    height: 6px; background: inherit; border-radius: 4px 4px 0 0;
+    border: 1.5px solid var(--border); border-bottom: none;
+    transform: translateY(-80%); filter: brightness(0.9);
+  }
+  .seat:hover:not(.taken):not(.mine):not(.locked) {
+    border-color: var(--parma-gold); background: rgba(255, 210, 0, 0.1);
+    box-shadow: 0 0 12px var(--accent-glow); transform: scale(1.05);
+  }
+  .seat.taken {
+    background: rgba(248, 113, 113, 0.12); border-color: rgba(248, 113, 113, 0.3);
+    cursor: not-allowed; color: var(--red);
+  }
+  .seat.mine {
+    background: rgba(52, 211, 153, 0.15); border-color: var(--green);
+    color: var(--green); box-shadow: 0 0 16px var(--green-glow); cursor: pointer;
+  }
+  .seat.locked { cursor: not-allowed; opacity: 0.6; }
+  .seat.moving {
+    border-color: var(--orange) !important;
+    background: rgba(251, 191, 36, 0.15) !important;
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.3) !important;
+    animation: pulse 1s infinite;
+  }
+  .seat .seat-number { font-family: 'Space Mono', monospace; font-size: 0.7rem; }
+  .seat.taken .occupant-name {
+    font-size: 0.5rem; white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; max-width: 44px;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+  }
+
+  /* BOTTOM BAR */
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface); border-top: 1px solid var(--border);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; justify-content: center;
+    gap: 8px; backdrop-filter: blur(10px); flex-wrap: wrap;
+  }
+  .seats-counter {
+    font-family: 'Space Mono', monospace; font-size: 0.85rem;
+    background: var(--bg); padding: 8px 16px;
+    border-radius: var(--radius); border: 1px solid var(--border);
+  }
+  .admin-bar-btn {
+    padding: 8px 12px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text-muted); font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .admin-bar-btn:hover { border-color: var(--parma-gold); color: var(--text); }
+  .admin-bar-btn.active { border-color: var(--orange); color: var(--orange); background: rgba(251,191,36,0.1); }
+
+  /* SHARE BAR */
+  .share-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 20px; background: rgba(27, 64, 148, 0.15);
+    border-bottom: 1px solid var(--border); font-size: 0.75rem; color: var(--text-muted);
+  }
+  .share-bar input {
+    flex: 1; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 8px 10px; color: var(--text);
+    font-family: 'Space Mono', monospace; font-size: 0.7rem; outline: none;
+  }
+  .share-bar button {
+    background: var(--parma-blue); border: none; color: #fff;
+    padding: 8px 14px; border-radius: 6px; font-size: 0.75rem;
+    font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.7); z-index: 999;
+    align-items: center; justify-content: center;
+    padding: 20px; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px 28px; max-width: 400px;
+    width: 100%; text-align: center; animation: scaleIn 0.2s ease;
+    max-height: 80vh; overflow-y: auto;
+  }
+  .modal h3 { margin-bottom: 8px; font-size: 1.1rem; }
+  .modal p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 24px; line-height: 1.5; }
+  .modal-actions { display: flex; gap: 10px; }
+  .modal-actions .btn { padding: 12px; font-size: 0.85rem; }
+
+  /* PASSENGER LIST */
+  .passenger-list { text-align: left; margin-bottom: 20px; }
+  .passenger-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-bottom: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .passenger-row:last-child { border-bottom: none; }
+  .passenger-row .seat-label {
+    font-family: 'Space Mono', monospace; font-weight: 700;
+    color: var(--parma-gold); min-width: 36px;
+  }
+  .passenger-row .passenger-name { flex: 1; margin-left: 12px; }
+  .passenger-row .passenger-actions { display: flex; gap: 4px; }
+  .passenger-row .p-btn {
+    padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border);
+    background: transparent; color: var(--text-muted); cursor: pointer;
+    font-size: 0.65rem; font-family: 'DM Sans', sans-serif; transition: all 0.15s;
+  }
+  .passenger-row .p-btn:hover { border-color: var(--parma-gold); color: var(--text); }
+  .passenger-row .p-btn.del:hover { border-color: var(--red); color: var(--red); }
+  .passenger-empty { color: var(--text-muted); font-size: 0.8rem; padding: 20px; }
+  .passenger-summary {
+    font-size: 0.8rem; color: var(--text-muted); margin-bottom: 16px;
+    padding: 10px; background: var(--bg); border-radius: 8px;
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* MOVING BANNER */
+  .moving-banner {
+    background: rgba(251, 191, 36, 0.15); border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+    padding: 10px 20px; text-align: center; font-size: 0.8rem;
+    color: var(--orange); font-weight: 600; display: none;
+  }
+  .moving-banner.active { display: block; }
+  .moving-banner .cancel-move {
+    background: none; border: 1px solid var(--orange); color: var(--orange);
+    padding: 3px 10px; border-radius: 4px; margin-left: 10px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.75rem;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; top: 20px; left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 12px 24px; border-radius: var(--radius);
+    font-size: 0.85rem; z-index: 1000; transition: transform 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4); max-width: 90vw; text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: var(--green); color: var(--green); }
+  .toast.error { border-color: var(--red); color: var(--red); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+  @media (min-width: 600px) {
+    .bus { width: 320px; }
+    .seat { width: 58px; height: 52px; }
+    .aisle { width: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <button class="back-btn" id="backBtn">&larr;</button>
+  <h1>⚽ Trasferte Parma</h1>
+  <div class="subtitle">Crociati in viaggio &bull; 1913</div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen login-screen active" id="loginScreen">
+  <div class="login-card">
+    <div class="icon">🟡🔵</div>
+    <h2>Forza Parma!</h2>
+    <p>Inserisci il tuo nome per prenotare il posto in pullman per la trasferta.</p>
+    <div class="input-group">
+      <input type="text" id="firstName" placeholder="Nome" autocomplete="given-name">
+      <input type="text" id="lastName" placeholder="Cognome" autocomplete="family-name">
+    </div>
+    <button class="btn btn-primary" id="loginBtn" disabled>Entra</button>
+    <div style="margin-top: 16px;">
+      <label style="font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;">
+        <input type="checkbox" id="adminCheck" style="accent-color: var(--orange);"> Sono l'organizzatore
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- TRIPS -->
+<div class="screen trips-screen" id="tripsScreen">
+  <div class="user-bar">
+    <span>Ciao, <span class="user-name" id="displayName"></span>
+      <span class="admin-badge" id="adminBadge" style="display:none;">Admin</span>
+    </span>
+    <span class="logout" id="logoutBtn">Esci</span>
+  </div>
+  <div style="padding: 20px;">
+    <div class="section-title">
+      <span>Trasferte</span>
+      <button class="btn btn-primary btn-small" id="newTripBtn" style="display:none;">+ Nuova trasferta</button>
+    </div>
+    <div class="create-trip-form" id="createTripForm">
+      <div class="form-row-single">
+        <input class="input-field" type="text" id="tripName" placeholder="Avversario (es. Juventus, Milan...)">
+      </div>
+      <div class="form-row">
+        <input class="input-field" type="date" id="tripDate">
+        <input class="input-field" type="number" id="tripRows" placeholder="File (def. 12)" min="5" max="20" value="12">
+      </div>
+      <div class="form-row">
+        <button class="btn btn-ghost btn-small" id="cancelTripBtn">Annulla</button>
+        <button class="btn btn-primary btn-small" id="saveTripBtn" style="flex:1;">Crea trasferta</button>
+      </div>
+    </div>
+    <div id="tripsList"></div>
+  </div>
+</div>
+
+<!-- BUS -->
+<div class="screen bus-screen" id="busScreen">
+  <div class="share-bar">
+    <span>Link:</span>
+    <input type="text" id="shareLink" readonly>
+    <button id="copyLinkBtn">Copia</button>
+  </div>
+  <div class="locked-banner" id="lockedBanner">🔒 Prenotazioni chiuse dall'organizzatore</div>
+  <div class="moving-banner" id="movingBanner">
+    Spostando <strong id="movingName"></strong> — clicca su un posto libero
+    <button class="cancel-move" id="cancelMoveBtn">Annulla</button>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot free"></div> Libero</div>
+    <div class="legend-item"><div class="legend-dot taken"></div> Occupato</div>
+    <div class="legend-item"><div class="legend-dot mine"></div> Il tuo</div>
+  </div>
+  <div class="bus-wrapper">
+    <div class="bus" id="busLayout">
+      <div class="bus-front">
+        <span class="driver-label">Autista</span>
+        <div class="steering-wheel"></div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-bar" id="bottomBar">
+    <div class="seats-counter">
+      <span id="freeCount">0</span> / <span id="totalCount">0</span> liberi
+    </div>
+    <!-- Admin buttons injected by JS -->
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <h3>Conferma posto</h3>
+    <p>Vuoi prenotare il posto <strong id="modalSeat"></strong>?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Annulla</button>
+      <button class="btn btn-confirm" id="modalConfirm">Conferma</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="releaseModal">
+  <div class="modal">
+    <h3>Rilascia posto</h3>
+    <p>Vuoi liberare il posto <strong id="releaseSeat"></strong>?</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="releaseCancel">Annulla</button>
+      <button class="btn btn-danger" id="releaseConfirm">Libera</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="deleteTripModal">
+  <div class="modal">
+    <h3>Elimina trasferta</h3>
+    <p>Sei sicuro di voler eliminare <strong id="deleteTripName"></strong>? L'azione è irreversibile.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="deleteTripCancel">Annulla</button>
+      <button class="btn btn-danger" id="deleteTripConfirm">Elimina</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="resetModal">
+  <div class="modal">
+    <h3>Reset tutti i posti</h3>
+    <p>Sei sicuro? Tutti i posti verranno liberati. L'azione è irreversibile.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="resetCancel">Annulla</button>
+      <button class="btn btn-danger" id="resetConfirm">Reset</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="passengerModal">
+  <div class="modal">
+    <h3>📋 Riepilogo passeggeri</h3>
+    <div class="passenger-summary" id="passengerSummary"></div>
+    <div class="passenger-list" id="passengerList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" style="flex:1" id="passengerCopyBtn">📋 Copia lista</button>
+      <button class="btn btn-primary" style="flex:1" id="passengerCloseBtn">Chiudi</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyANRZEUkLp63HX8xQSzpoICvsqn4bIb74Y",
+  authDomain: "forzaparma-b8ad3.firebaseapp.com",
+  databaseURL: "https://forzaparma-b8ad3-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "forzaparma-b8ad3",
+  storageBucket: "forzaparma-b8ad3.firebasestorage.app",
+  messagingSenderId: "147847950504",
+  appId: "1:147847950504:web:070fba6a2473c1deb7929d"
+};
+
+let db = null;
+let useFirebase = false;
+try {
+  if (firebaseConfig.apiKey !== "LA-TUA-API-KEY") {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    useFirebase = true;
+  }
+} catch (e) { console.warn("Firebase fallback localStorage", e); }
+
+// === UTILS ===
+function normalizeName(first, last) {
+  const clean = s => s.trim().replace(/\s+/g, ' ');
+  const tc = s => clean(s).split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+  return `${tc(first)} ${tc(last)}`;
+}
+function userKey(name) { return name.trim().replace(/\s+/g, ' ').toLowerCase(); }
+function escapeHtml(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function showToast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type} show`;
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// === DATA LAYER ===
+const Data = {
+  _tripsRef: null, _seatsRef: null,
+  onTrips(cb) {
+    if (useFirebase) {
+      if (this._tripsRef) this._tripsRef.off();
+      this._tripsRef = db.ref('trips');
+      this._tripsRef.on('value', s => cb(s.val() || {}));
+    } else cb(JSON.parse(localStorage.getItem('bs_trips') || '{}'));
+  },
+  offTrips() { if (useFirebase && this._tripsRef) { this._tripsRef.off(); this._tripsRef = null; } },
+  createTrip(trip) {
+    const id = 'trip_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    trip.id = id;
+    if (useFirebase) db.ref(`trips/${id}`).set(trip);
+    else { const t = JSON.parse(localStorage.getItem('bs_trips') || '{}'); t[id] = trip; localStorage.setItem('bs_trips', JSON.stringify(t)); }
+    return id;
+  },
+  updateTrip(tripId, updates) {
+    if (useFirebase) db.ref(`trips/${tripId}`).update(updates);
+    else {
+      const t = JSON.parse(localStorage.getItem('bs_trips') || '{}');
+      if (t[tripId]) { Object.assign(t[tripId], updates); localStorage.setItem('bs_trips', JSON.stringify(t)); }
+    }
+  },
+  deleteTrip(tripId) {
+    if (useFirebase) { db.ref(`trips/${tripId}`).remove(); db.ref(`seats/${tripId}`).remove(); }
+    else {
+      const t = JSON.parse(localStorage.getItem('bs_trips') || '{}'); delete t[tripId]; localStorage.setItem('bs_trips', JSON.stringify(t));
+      const s = JSON.parse(localStorage.getItem('bs_seats') || '{}'); delete s[tripId]; localStorage.setItem('bs_seats', JSON.stringify(s));
+    }
+  },
+  onSeats(tripId, cb) {
+    this.offSeats();
+    if (useFirebase) {
+      this._seatsRef = db.ref(`seats/${tripId}`);
+      this._seatsRef.on('value', s => cb(s.val() || {}));
+    } else cb((JSON.parse(localStorage.getItem('bs_seats') || '{}'))[tripId] || {});
+  },
+  offSeats() { if (useFirebase && this._seatsRef) { this._seatsRef.off(); this._seatsRef = null; } },
+
+  async bookSeatSafe(tripId, seatLabel, userName) {
+    if (useFirebase) {
+      const ref = db.ref(`seats/${tripId}`);
+      const result = await ref.transaction(all => {
+        if (all === null) all = {};
+        if (all[seatLabel]) return undefined;
+        const mk = userKey(userName);
+        for (const [, d] of Object.entries(all)) { if (d && d.user && userKey(d.user) === mk) return undefined; }
+        all[seatLabel] = { user: userName, ts: Date.now() };
+        return all;
+      });
+      if (!result.committed) {
+        const snap = await db.ref(`seats/${tripId}`).once('value');
+        const cur = snap.val() || {};
+        if (cur[seatLabel]) throw new Error('SEAT_TAKEN');
+        const mk = userKey(userName);
+        for (const [seat, d] of Object.entries(cur)) { if (d && d.user && userKey(d.user) === mk) throw new Error('ALREADY_BOOKED:' + seat); }
+        throw new Error('TRANSACTION_FAILED');
+      }
+    } else {
+      const all = JSON.parse(localStorage.getItem('bs_seats') || '{}');
+      if (!all[tripId]) all[tripId] = {};
+      if (all[tripId][seatLabel]) throw new Error('SEAT_TAKEN');
+      const mk = userKey(userName);
+      for (const [seat, d] of Object.entries(all[tripId])) { if (d && d.user && userKey(d.user) === mk) throw new Error('ALREADY_BOOKED:' + seat); }
+      all[tripId][seatLabel] = { user: userName, ts: Date.now() };
+      localStorage.setItem('bs_seats', JSON.stringify(all));
+    }
+  },
+
+  async releaseSeat(tripId, seatLabel) {
+    if (useFirebase) await db.ref(`seats/${tripId}/${seatLabel}`).remove();
+    else {
+      const all = JSON.parse(localStorage.getItem('bs_seats') || '{}');
+      if (all[tripId]) { delete all[tripId][seatLabel]; localStorage.setItem('bs_seats', JSON.stringify(all)); }
+    }
+  },
+
+  async resetAllSeats(tripId) {
+    if (useFirebase) await db.ref(`seats/${tripId}`).remove();
+    else {
+      const all = JSON.parse(localStorage.getItem('bs_seats') || '{}');
+      delete all[tripId]; localStorage.setItem('bs_seats', JSON.stringify(all));
+    }
+  },
+
+  async moveSeat(tripId, fromSeat, toSeat, userName) {
+    if (useFirebase) {
+      const ref = db.ref(`seats/${tripId}`);
+      const result = await ref.transaction(all => {
+        if (all === null) all = {};
+        if (all[toSeat]) return undefined; // destination taken
+        delete all[fromSeat];
+        all[toSeat] = { user: userName, ts: Date.now() };
+        return all;
+      });
+      if (!result.committed) throw new Error('DEST_TAKEN');
+    } else {
+      const all = JSON.parse(localStorage.getItem('bs_seats') || '{}');
+      if (!all[tripId]) throw new Error('DEST_TAKEN');
+      if (all[tripId][toSeat]) throw new Error('DEST_TAKEN');
+      delete all[tripId][fromSeat];
+      all[tripId][toSeat] = { user: userName, ts: Date.now() };
+      localStorage.setItem('bs_seats', JSON.stringify(all));
+    }
+  }
+};
+
+// === STATE ===
+let currentUser = null, isAdmin = false;
+let currentTripId = null, currentTrip = null, currentSeats = {};
+let allTrips = {};
+let pendingSeat = null, pendingDeleteTrip = null, isBooking = false;
+// Admin move state
+let movingFromSeat = null, movingUserName = null;
+
+let pendingDeepLink = null;
+const params = new URLSearchParams(window.location.search);
+if (params.get('trip')) pendingDeepLink = params.get('trip');
+
+// === NAVIGATION ===
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('backBtn').classList.toggle('visible', id === 'busScreen');
+}
+document.getElementById('backBtn').addEventListener('click', () => {
+  cancelMove();
+  if (currentTripId) { Data.offSeats(); currentTripId = null; currentTrip = null; currentSeats = {}; }
+  history.replaceState(null, '', window.location.pathname);
+  showScreen('tripsScreen');
+  loadTrips();
+});
+
+// === LOGIN ===
+const firstNameInput = document.getElementById('firstName');
+const lastNameInput = document.getElementById('lastName');
+const loginBtn = document.getElementById('loginBtn');
+const adminCheck = document.getElementById('adminCheck');
+
+function checkLoginValid() {
+  loginBtn.disabled = !(firstNameInput.value.trim().length >= 2 && lastNameInput.value.trim().length >= 2);
+}
+firstNameInput.addEventListener('input', checkLoginValid);
+lastNameInput.addEventListener('input', checkLoginValid);
+[firstNameInput, lastNameInput].forEach(i => {
+  i.addEventListener('keydown', e => { if (e.key === 'Enter' && !loginBtn.disabled) loginBtn.click(); });
+});
+loginBtn.addEventListener('click', () => {
+  currentUser = normalizeName(firstNameInput.value, lastNameInput.value);
+  isAdmin = adminCheck.checked;
+  localStorage.setItem('bs_user', currentUser);
+  localStorage.setItem('bs_admin', isAdmin ? '1' : '0');
+  enterApp();
+});
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  currentUser = null; isAdmin = false;
+  localStorage.removeItem('bs_user'); localStorage.removeItem('bs_admin');
+  Data.offSeats(); Data.offTrips();
+  currentTripId = null; currentTrip = null; currentSeats = {};
+  showScreen('loginScreen');
+  firstNameInput.value = ''; lastNameInput.value = '';
+  loginBtn.disabled = true; adminCheck.checked = false;
+  history.replaceState(null, '', window.location.pathname);
+});
+
+function enterApp() {
+  document.getElementById('displayName').textContent = currentUser;
+  document.getElementById('adminBadge').style.display = isAdmin ? '' : 'none';
+  document.getElementById('newTripBtn').style.display = isAdmin ? '' : 'none';
+  if (pendingDeepLink) {
+    const t = pendingDeepLink; pendingDeepLink = null;
+    showScreen('tripsScreen');
+    loadTripsAndThen(() => { allTrips[t] ? openTrip(t) : showToast('Trasferta non trovata.', 'error'); });
+  } else { showScreen('tripsScreen'); loadTrips(); }
+}
+
+// === TRIPS ===
+function loadTrips() { Data.onTrips(t => { allTrips = t; renderTrips(); }); }
+function loadTripsAndThen(cb) {
+  if (useFirebase) {
+    db.ref('trips').once('value', s => {
+      allTrips = s.val() || {}; renderTrips(); cb();
+      Data.onTrips(t => { allTrips = t; renderTrips(); });
+    });
+  } else { allTrips = JSON.parse(localStorage.getItem('bs_trips') || '{}'); renderTrips(); cb(); }
+}
+
+function renderTrips() {
+  const c = document.getElementById('tripsList');
+  const ids = Object.keys(allTrips);
+  if (!ids.length) {
+    c.innerHTML = `<div class="empty-state"><div class="icon">⚽</div><p>${isAdmin ? 'Nessuna trasferta. Clicca "+ Nuova trasferta".' : 'Nessuna trasferta disponibile.'}</p></div>`;
+    return;
+  }
+  ids.sort((a, b) => (allTrips[b].date || '').localeCompare(allTrips[a].date || ''));
+  c.innerHTML = ids.map(id => {
+    const t = allTrips[id];
+    const rows = Math.max(5, Math.min(20, t.rows || 12));
+    const total = rows * 4 + 5;
+    const dateStr = t.date ? new Date(t.date + 'T00:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Data da definire';
+    const locked = t.locked ? ' 🔒' : '';
+    return `<div class="trip-card" data-id="${id}">
+      <div class="trip-info">
+        <h3>${escapeHtml(t.name)}${locked}</h3>
+        <div class="trip-date">${dateStr} &middot; ${total} posti</div>
+        ${isAdmin ? `<div class="trip-admin-controls">
+          <button class="trip-admin-btn delete" data-delete-id="${id}" data-delete-name="${escapeHtml(t.name)}">Elimina</button>
+        </div>` : ''}
+      </div>
+      <div style="font-size:1.3rem;color:var(--text-muted)">&rarr;</div>
+    </div>`;
+  }).join('');
+  c.querySelectorAll('.trip-card').forEach(card => {
+    card.addEventListener('click', e => { if (!e.target.closest('.trip-admin-btn')) openTrip(card.dataset.id); });
+  });
+  c.querySelectorAll('.trip-admin-btn.delete').forEach(btn => {
+    btn.addEventListener('click', e => { e.stopPropagation(); confirmDeleteTrip(btn.dataset.deleteId, btn.dataset.deleteName); });
+  });
+}
+
+// New trip
+document.getElementById('newTripBtn').addEventListener('click', () => document.getElementById('createTripForm').classList.add('active'));
+document.getElementById('cancelTripBtn').addEventListener('click', () => document.getElementById('createTripForm').classList.remove('active'));
+document.getElementById('saveTripBtn').addEventListener('click', () => {
+  const name = document.getElementById('tripName').value.trim();
+  if (!name) { showToast('Inserisci l\'avversario', 'error'); return; }
+  let rows = parseInt(document.getElementById('tripRows').value);
+  if (isNaN(rows) || rows < 5) rows = 5; if (rows > 20) rows = 20;
+  Data.createTrip({ name, date: document.getElementById('tripDate').value, rows, locked: false, createdBy: currentUser });
+  document.getElementById('createTripForm').classList.remove('active');
+  document.getElementById('tripName').value = ''; document.getElementById('tripDate').value = ''; document.getElementById('tripRows').value = '12';
+  showToast('Trasferta creata!', 'success');
+  if (!useFirebase) loadTrips();
+});
+
+// Delete trip
+function confirmDeleteTrip(id, name) {
+  pendingDeleteTrip = id;
+  document.getElementById('deleteTripName').textContent = name;
+  document.getElementById('deleteTripModal').classList.add('active');
+}
+document.getElementById('deleteTripConfirm').addEventListener('click', () => {
+  if (pendingDeleteTrip) { Data.deleteTrip(pendingDeleteTrip); showToast('Trasferta eliminata', 'success'); if (!useFirebase) loadTrips(); }
+  document.getElementById('deleteTripModal').classList.remove('active'); pendingDeleteTrip = null;
+});
+document.getElementById('deleteTripCancel').addEventListener('click', () => { document.getElementById('deleteTripModal').classList.remove('active'); pendingDeleteTrip = null; });
+
+// === OPEN TRIP ===
+function openTrip(tripId) {
+  const trip = allTrips[tripId];
+  if (!trip) { showToast('Trasferta non trovata', 'error'); return; }
+  currentTripId = tripId;
+  currentTrip = { ...trip, rows: Math.max(5, Math.min(20, trip.rows || 12)) };
+  history.replaceState(null, '', `${window.location.pathname}?trip=${tripId}`);
+  document.getElementById('shareLink').value = `${window.location.origin}${window.location.pathname}?trip=${tripId}`;
+  showScreen('busScreen');
+  renderAdminBar();
+  Data.onSeats(tripId, seats => { currentSeats = seats; renderBus(); });
+  // Listen for trip changes (lock status)
+  if (useFirebase) {
+    db.ref(`trips/${tripId}`).on('value', s => {
+      const t = s.val();
+      if (t) { currentTrip = { ...t, rows: Math.max(5, Math.min(20, t.rows || 12)) }; updateLockUI(); }
+    });
+  }
+}
+document.getElementById('copyLinkBtn').addEventListener('click', () => {
+  const v = document.getElementById('shareLink').value;
+  navigator.clipboard.writeText(v).then(() => showToast('Link copiato!', 'success')).catch(() => { document.getElementById('shareLink').select(); document.execCommand('copy'); showToast('Link copiato!', 'success'); });
+});
+
+// === ADMIN BAR ===
+function renderAdminBar() {
+  const bar = document.getElementById('bottomBar');
+  // Remove old admin buttons
+  bar.querySelectorAll('.admin-bar-btn').forEach(b => b.remove());
+  if (!isAdmin) return;
+  const btns = [
+    { id: 'adminListBtn', label: '📋 Lista', action: showPassengerList },
+    { id: 'adminLockBtn', label: currentTrip.locked ? '🔓 Sblocca' : '🔒 Blocca', action: toggleLock },
+    { id: 'adminResetBtn', label: '🗑 Reset', action: () => document.getElementById('resetModal').classList.add('active') },
+  ];
+  btns.forEach(b => {
+    const el = document.createElement('button');
+    el.className = 'admin-bar-btn'; el.id = b.id; el.textContent = b.label;
+    el.addEventListener('click', b.action);
+    bar.appendChild(el);
+  });
+  updateLockUI();
+}
+
+function updateLockUI() {
+  const banner = document.getElementById('lockedBanner');
+  banner.style.display = currentTrip.locked ? 'block' : 'none';
+  const lockBtn = document.getElementById('adminLockBtn');
+  if (lockBtn) lockBtn.textContent = currentTrip.locked ? '🔓 Sblocca' : '🔒 Blocca';
+}
+
+// === LOCK/UNLOCK ===
+function toggleLock() {
+  const newState = !currentTrip.locked;
+  currentTrip.locked = newState;
+  Data.updateTrip(currentTripId, { locked: newState });
+  updateLockUI();
+  showToast(newState ? 'Prenotazioni bloccate' : 'Prenotazioni sbloccate', 'success');
+  if (!useFirebase) renderBus();
+}
+
+// === RESET ALL ===
+document.getElementById('resetConfirm').addEventListener('click', async () => {
+  document.getElementById('resetModal').classList.remove('active');
+  await Data.resetAllSeats(currentTripId);
+  showToast('Tutti i posti liberati', 'success');
+  if (!useFirebase) { Data.onSeats(currentTripId, s => { currentSeats = s; renderBus(); }); }
+});
+document.getElementById('resetCancel').addEventListener('click', () => document.getElementById('resetModal').classList.remove('active'));
+
+// === PASSENGER LIST ===
+function showPassengerList() {
+  const entries = Object.entries(currentSeats)
+    .filter(([, d]) => d && d.user)
+    .sort((a, b) => {
+      const [sA] = a, [sB] = b;
+      const numA = parseInt(sA), numB = parseInt(sB);
+      if (numA !== numB) return numA - numB;
+      return sA.localeCompare(sB);
+    });
+
+  const rows = currentTrip.rows;
+  const total = rows * 4 + 5;
+  document.getElementById('passengerSummary').textContent = `${entries.length} / ${total} posti occupati`;
+
+  const list = document.getElementById('passengerList');
+  if (!entries.length) {
+    list.innerHTML = '<div class="passenger-empty">Nessuna prenotazione</div>';
+  } else {
+    list.innerHTML = entries.map(([seat, d]) => `
+      <div class="passenger-row">
+        <span class="seat-label">${seat}</span>
+        <span class="passenger-name">${escapeHtml(d.user)}</span>
+        ${isAdmin ? `<span class="passenger-actions">
+          <button class="p-btn" data-move-seat="${seat}" data-move-user="${escapeHtml(d.user)}">Sposta</button>
+          <button class="p-btn del" data-kick-seat="${seat}">Rimuovi</button>
+        </span>` : ''}
+      </div>`).join('');
+
+    // Attach events
+    list.querySelectorAll('[data-move-seat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const seat = btn.dataset.moveSeat;
+        const user = currentSeats[seat].user;
+        startMove(seat, user);
+        document.getElementById('passengerModal').classList.remove('active');
+      });
+    });
+    list.querySelectorAll('[data-kick-seat]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const seat = btn.dataset.kickSeat;
+        await Data.releaseSeat(currentTripId, seat);
+        showToast(`Posto ${seat} liberato`, 'success');
+        if (!useFirebase) { Data.onSeats(currentTripId, s => { currentSeats = s; renderBus(); }); }
+        showPassengerList(); // refresh
+      });
+    });
+  }
+
+  document.getElementById('passengerModal').classList.add('active');
+}
+document.getElementById('passengerCloseBtn').addEventListener('click', () => document.getElementById('passengerModal').classList.remove('active'));
+document.getElementById('passengerCopyBtn').addEventListener('click', () => {
+  const entries = Object.entries(currentSeats).filter(([, d]) => d && d.user)
+    .sort((a, b) => { const nA = parseInt(a[0]), nB = parseInt(b[0]); return nA !== nB ? nA - nB : a[0].localeCompare(b[0]); });
+  const text = entries.map(([seat, d]) => `${seat}\t${d.user}`).join('\n');
+  navigator.clipboard.writeText(text || 'Nessuna prenotazione').then(() => showToast('Lista copiata!', 'success'));
+});
+
+// === MOVE PASSENGER ===
+function startMove(fromSeat, userName) {
+  movingFromSeat = fromSeat;
+  movingUserName = userName;
+  document.getElementById('movingName').textContent = `${userName} (${fromSeat})`;
+  document.getElementById('movingBanner').classList.add('active');
+  renderBus(); // re-render to highlight
+}
+function cancelMove() {
+  movingFromSeat = null; movingUserName = null;
+  document.getElementById('movingBanner').classList.remove('active');
+  renderBus();
+}
+document.getElementById('cancelMoveBtn').addEventListener('click', cancelMove);
+
+// === RENDER BUS ===
+function renderBus() {
+  if (!currentTrip) return;
+  const rows = currentTrip.rows, backSeats = 5;
+  const bus = document.getElementById('busLayout');
+  const front = bus.querySelector('.bus-front');
+  bus.innerHTML = ''; bus.appendChild(front);
+
+  for (let r = 1; r <= rows; r++) {
+    const row = document.createElement('div'); row.className = 'seat-row';
+    const lp = document.createElement('div'); lp.className = 'left-pair';
+    const ai = document.createElement('div'); ai.className = 'aisle';
+    const rp = document.createElement('div'); rp.className = 'right-pair';
+    for (let p = 0; p < 4; p++) {
+      const lbl = `${r}${'ABCD'[p]}`;
+      (p < 2 ? lp : rp).appendChild(createSeatEl(lbl));
+    }
+    row.appendChild(lp); row.appendChild(ai); row.appendChild(rp);
+    bus.appendChild(row);
+  }
+  const br = document.createElement('div'); br.className = 'back-row';
+  for (let p = 0; p < backSeats; p++) br.appendChild(createSeatEl(`${rows + 1}${'ABCDE'[p]}`));
+  bus.appendChild(br);
+  updateCounter(rows, backSeats);
+}
+
+function createSeatEl(label) {
+  const seat = document.createElement('div');
+  seat.className = 'seat';
+  seat.dataset.id = label;
+
+  const isLocked = currentTrip.locked && !isAdmin;
+  const occ = currentSeats[label];
+
+  // Highlight moving source
+  if (movingFromSeat === label) {
+    seat.classList.add('moving');
+    seat.innerHTML = `<span class="seat-number">${label}</span>`;
+    seat.addEventListener('click', cancelMove);
+    return seat;
+  }
+
+  if (occ && occ.user) {
+    if (userKey(occ.user) === userKey(currentUser)) {
+      seat.classList.add('mine');
+      seat.innerHTML = `<span class="seat-number">${label}</span>`;
+    } else {
+      seat.classList.add('taken');
+      seat.innerHTML = `<span class="occupant-name">${escapeHtml(occ.user.split(' ')[0])}</span>`;
+    }
+  } else {
+    if (isLocked) seat.classList.add('locked');
+    seat.innerHTML = `<span class="seat-number">${label}</span>`;
+  }
+
+  seat.addEventListener('click', () => handleSeatClick(label));
+  return seat;
+}
+
+function updateCounter(rows, backSeats) {
+  const total = rows * 4 + backSeats;
+  const taken = Object.values(currentSeats).filter(s => s && s.user).length;
+  document.getElementById('freeCount').textContent = total - taken;
+  document.getElementById('totalCount').textContent = total;
+}
+
+// === SEAT CLICK ===
+async function handleSeatClick(label) {
+  if (isBooking) return;
+  const occ = currentSeats[label];
+
+  // === MOVING MODE (admin) ===
+  if (movingFromSeat && movingUserName) {
+    if (occ && occ.user) {
+      showToast(`Posto ${label} già occupato da ${occ.user}`, 'error');
+      return;
+    }
+    isBooking = true;
+    try {
+      await Data.moveSeat(currentTripId, movingFromSeat, label, movingUserName);
+      showToast(`${movingUserName} spostato in ${label}`, 'success');
+      cancelMove();
+      if (!useFirebase) { Data.onSeats(currentTripId, s => { currentSeats = s; renderBus(); }); }
+    } catch (e) {
+      showToast('Posto destinazione già preso!', 'error');
+    } finally { isBooking = false; }
+    return;
+  }
+
+  // === LOCKED (non-admin) ===
+  if (currentTrip.locked && !isAdmin) {
+    showToast('Prenotazioni chiuse dall\'organizzatore', 'error');
+    return;
+  }
+
+  // Own seat → release
+  if (occ && occ.user && userKey(occ.user) === userKey(currentUser)) {
+    pendingSeat = label;
+    document.getElementById('releaseSeat').textContent = label;
+    document.getElementById('releaseModal').classList.add('active');
+    return;
+  }
+  // Admin release others
+  if (occ && occ.user && isAdmin) {
+    pendingSeat = label;
+    document.getElementById('releaseSeat').textContent = `${label} (${occ.user})`;
+    document.getElementById('releaseModal').classList.add('active');
+    return;
+  }
+  // Taken
+  if (occ && occ.user) { showToast(`Posto ${label} occupato da ${occ.user}`, 'error'); return; }
+  // Already have a seat
+  const mk = userKey(currentUser);
+  const ex = Object.entries(currentSeats).find(([, v]) => v && v.user && userKey(v.user) === mk);
+  if (ex) { showToast(`Hai già il posto ${ex[0]}. Liberalo prima.`, 'error'); return; }
+
+  pendingSeat = label;
+  document.getElementById('modalSeat').textContent = label;
+  document.getElementById('confirmModal').classList.add('active');
+}
+
+// Confirm book
+document.getElementById('modalConfirm').addEventListener('click', async () => {
+  if (!pendingSeat || !currentTripId || isBooking) return;
+  isBooking = true;
+  const sl = pendingSeat;
+  document.getElementById('confirmModal').classList.remove('active'); pendingSeat = null;
+  try {
+    await Data.bookSeatSafe(currentTripId, sl, currentUser);
+    showToast(`Posto ${sl} prenotato!`, 'success');
+    if (!useFirebase) { Data.onSeats(currentTripId, s => { currentSeats = s; renderBus(); }); }
+  } catch (e) {
+    if (e.message === 'SEAT_TAKEN') showToast(`Posto ${sl} appena preso!`, 'error');
+    else if (e.message.startsWith('ALREADY_BOOKED:')) showToast(`Hai già il posto ${e.message.split(':')[1]}.`, 'error');
+    else showToast('Errore. Riprova.', 'error');
+  } finally { isBooking = false; }
+});
+document.getElementById('modalCancel').addEventListener('click', () => { document.getElementById('confirmModal').classList.remove('active'); pendingSeat = null; });
+
+// Release
+document.getElementById('releaseConfirm').addEventListener('click', async () => {
+  if (!pendingSeat || !currentTripId) return;
+  const sl = pendingSeat;
+  document.getElementById('releaseModal').classList.remove('active'); pendingSeat = null;
+  try {
+    await Data.releaseSeat(currentTripId, sl);
+    showToast(`Posto ${sl} liberato`, 'success');
+    if (!useFirebase) { Data.onSeats(currentTripId, s => { currentSeats = s; renderBus(); }); }
+  } catch (e) { showToast('Errore. Riprova.', 'error'); }
+});
+document.getElementById('releaseCancel').addEventListener('click', () => { document.getElementById('releaseModal').classList.remove('active'); pendingSeat = null; });
+
+// === BOOT ===
+const savedUser = localStorage.getItem('bs_user');
+const savedAdmin = localStorage.getItem('bs_admin');
+if (savedUser) { currentUser = savedUser; isAdmin = savedAdmin === '1'; enterApp(); }
+</script>
+</body>
+</html>
